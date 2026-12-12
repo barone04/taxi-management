@@ -130,7 +130,8 @@ export const tripsService = {
         },
       });
       await tripsRepository.setLocations(tx, created.id, input.pickupLocation, input.dropoffLocation);
-      await tripsRepository.addHistory(tx, { tripId: created.id, previousStatus: null, newStatus: 'PENDING', changedBy: actor.id });
+      const createdAt = new Date();
+      await tripsRepository.addHistory(tx, { tripId: created.id, previousStatus: null, newStatus: 'PENDING', changedBy: actor.id, changedAt: createdAt });
 
       if (input.vehicleId || input.driverId) {
         const { vehicle, driver } = await resolveAssignment(tx, created.id, input.vehicleId, input.driverId);
@@ -138,7 +139,14 @@ export const tripsService = {
           where: { id: created.id },
           data: { vehicleId: vehicle.id, driverId: driver.id, status: 'ASSIGNED', assignedAt: new Date() },
         });
-        await tripsRepository.addHistory(tx, { tripId: created.id, previousStatus: 'PENDING', newStatus: 'ASSIGNED', changedBy: actor.id });
+        // +1 ms keeps PENDING -> ASSIGNED strictly ordered in the history
+        await tripsRepository.addHistory(tx, {
+          tripId: created.id,
+          previousStatus: 'PENDING',
+          newStatus: 'ASSIGNED',
+          changedBy: actor.id,
+          changedAt: new Date(createdAt.getTime() + 1),
+        });
       }
       const out = (await tripsRepository.findById(created.id, tx))!;
       await audit({ userId: actor.id, action: 'CREATE', entityType: 'trip', entityId: created.id, newValue: out, ip }, tx);
@@ -204,7 +212,7 @@ export const tripsService = {
       const now = new Date();
       const at = startedAt ?? now;
       if (at.getTime() > now.getTime() + 60_000) throw AppError.badRequest('Thời gian bắt đầu không được ở tương lai');
-      if (before.assignedAt && at < new Date(before.requestedAt)) throw AppError.badRequest('Thời gian bắt đầu trước thời gian tạo chuyến');
+      if (at < new Date(before.requestedAt)) throw AppError.badRequest('Thời gian bắt đầu trước thời gian tạo chuyến');
 
       const vehicle = await tx.vehicle.findUniqueOrThrow({ where: { id: before.vehicle!.id } });
       if (vehicle.status === 'MAINTENANCE' || vehicle.status === 'OFFLINE' || vehicle.deactivatedAt) {
