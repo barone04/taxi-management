@@ -42,8 +42,9 @@ export async function applyGpsRetention(): Promise<number> {
   for (;;) {
     const n = await prisma.$executeRaw`
       DELETE FROM gps_positions WHERE id IN (
-        SELECT id FROM gps_positions WHERE recorded_at < now() - make_interval(days => ${days})
-          AND id NOT IN (SELECT gps_position_id FROM vehicle_last_positions)
+        SELECT g.id FROM gps_positions g
+        WHERE g.recorded_at < now() - make_interval(days => ${days}::int)
+          AND NOT EXISTS (SELECT 1 FROM vehicle_last_positions lp WHERE lp.gps_position_id = g.id)
         LIMIT 10000)`;
     total += n;
     if (n < 10000) break;

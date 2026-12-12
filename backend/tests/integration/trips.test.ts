@@ -95,6 +95,37 @@ describe('assignment conflicts', () => {
     expect((await prisma.trip.findUniqueOrThrow({ where: { id: trip2.id } })).status).toBe('PENDING');
   });
 
+  it('concurrent assignment of one vehicle to different trips: exactly one wins, the rest get 409', async () => {
+    const unit = await createFleetUnit();
+    const drivers = await Promise.all([createDriver(), createDriver(), createDriver(), createDriver()]);
+    const trips = await Promise.all(drivers.map(() => createTrip(dispatcher)));
+    const results = await Promise.all(
+      trips.map((t, i) =>
+        api()
+          .post(`/api/trips/${t.id}/assign`)
+          .set(bearer(dispatcher))
+          .send({ vehicleId: unit.vehicle.id, driverId: drivers[i].driver.id }),
+      ),
+    );
+    const statuses = results.map((r) => r.status).sort();
+    expect(statuses).toEqual([200, 409, 409, 409]);
+    const active = await prisma.trip.count({ where: { vehicleId: unit.vehicle.id, status: { in: ['ASSIGNED', 'IN_PROGRESS'] } } });
+    expect(active).toBe(1);
+  });
+
+  it('concurrent assignment of one driver to different trips: exactly one wins', async () => {
+    const { driver } = await createDriver();
+    const vehicles = await Promise.all([createVehicle(), createVehicle(), createVehicle()]);
+    const trips = await Promise.all(vehicles.map(() => createTrip(dispatcher)));
+    const results = await Promise.all(
+      trips.map((t, i) =>
+        api().post(`/api/trips/${t.id}/assign`).set(bearer(dispatcher)).send({ vehicleId: vehicles[i].id, driverId: driver.id }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    expect(await prisma.trip.count({ where: { driverId: driver.id, status: 'ASSIGNED' } })).toBe(1);
+  });
+
   it('driver already on an IN_PROGRESS trip -> 409', async () => {
     const unit = await createFleetUnit();
     const spare = await createVehicle();

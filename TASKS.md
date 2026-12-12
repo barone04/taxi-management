@@ -28,18 +28,22 @@ Trạng thái: `[x]` xong & đã kiểm thử · `[~]` đang làm · `[ ]` chưa
 - [x] Kiểm thử thủ công E2E vòng đời chuyến + GPS (smoke test)
 
 ## 4. Kiểm thử tự động
-- [ ] Unit test: journey processing, geo, fare, state machine
-- [ ] Integration test (PostgreSQL thật): auth, RBAC, trips, xung đột, GPS, journey, realtime
+- [x] Unit test: journey processing, geo, fare, state machine
+- [x] Integration test (PostgreSQL thật): auth, RBAC, trips, xung đột (kể cả phân công đồng thời), GPS, journey, realtime, sắp xếp danh sách, GPS retention — 154 test pass
 
 ## 5. Frontend
-- [ ] Khung: Vite + React + TS + Tailwind + AntD + TanStack Query + Router
-- [ ] Đăng nhập, layout, sidebar theo vai trò
-- [ ] Tổng quan, Giám sát trực tuyến, Chuyến xe, Truy xuất hành trình + Playback
-- [ ] Phương tiện, Tài xế, Thiết bị GPS, Báo cáo, Người dùng, Cài đặt
+- [x] Khung: Vite + React + TS + Tailwind + AntD + TanStack Query + Router
+- [x] Đăng nhập, layout, sidebar theo vai trò
+- [x] Tổng quan, Giám sát trực tuyến, Chuyến xe, Truy xuất hành trình + Playback (1x/2x/5x/10x)
+- [x] Phương tiện, Tài xế, Thiết bị GPS, Báo cáo, Người dùng, Cài đặt
+- [x] Kiểm tra runtime bằng headless Chrome cho ADMIN / DISPATCHER / DRIVER (không lỗi JS)
+- [~] Tự tải lại dữ liệu khi socket kết nối lại (đã code + typecheck, chưa kiểm thử runtime)
 
 ## 6. GPS Simulator
-- [ ] Nhiều xe đồng thời, 5s/lần, dừng, mất tín hiệu, dữ liệu trễ, tạo chuyến qua API
+- [x] Nhiều xe đồng thời, 5s/lần, dừng, mất tín hiệu, dữ liệu trễ, tạo chuyến qua API (đã chạy thật, cả trong Docker)
 
 ## 7. Triển khai & tài liệu
-- [ ] Dockerfile backend/frontend, compose chạy `docker compose up --build -d`
-- [ ] README, ARCHITECTURE, ERD, DATABASE (partition, backup/restore), API
+- [x] Dockerfile backend/frontend (nginx), `docker compose up --build -d` từ volume trống: migration + seed + UI + WebSocket OK
+- [x] Backup / restore bằng pg_dump / pg_restore (đã thử restore, số dòng khớp)
+- [x] README, docs/ARCHITECTURE.md
+- [ ] docs/ERD.md, docs/DATABASE.md, docs/API.md

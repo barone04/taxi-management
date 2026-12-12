@@ -33,7 +33,7 @@ export const gpsDevicesRepository = {
         : {}),
     };
     const [items, total] = await prisma.$transaction([
-      prisma.gpsDevice.findMany({ where, select: deviceSelect, orderBy: { [q.sortBy]: { sort: q.sortOrder, nulls: 'last' } }, ...skipTake(q.page, q.pageSize) }),
+      prisma.gpsDevice.findMany({ where, select: deviceSelect, orderBy: q.sortBy === 'lastSeenAt' ? { lastSeenAt: { sort: q.sortOrder, nulls: 'last' } } : { [q.sortBy]: q.sortOrder }, ...skipTake(q.page, q.pageSize) }),
       prisma.gpsDevice.count({ where }),
     ]);
     return { items, total };
