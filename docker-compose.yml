@@ -1,0 +1,84 @@
+name: taxi-management
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-taxi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-taxi_management}
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-taxi}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-taxi_management}?schema=public&connection_limit=20&pool_timeout=20
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_HOST_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_HOST_PORT:-8080}:80"
+
+  # Optional: `docker compose --profile simulator up -d simulator`
+  simulator:
+    build:
+      context: ./scripts/gps-simulator
+    profiles: ["simulator"]
+    restart: "no"
+    environment:
+      SIM_API_URL: http://backend:4000
+      SIM_ADMIN_USERNAME: ${SIM_ADMIN_USERNAME:-admin}
+      SIM_ADMIN_PASSWORD: ${SIM_ADMIN_PASSWORD:-}
+      SIM_VEHICLES: ${SIM_VEHICLES:-10}
+      SIM_INTERVAL_MS: ${SIM_INTERVAL_MS:-5000}
+      SIM_SIGNAL_LOSS_RATE: ${SIM_SIGNAL_LOSS_RATE:-0.02}
+      SIM_LATE_RATE: ${SIM_LATE_RATE:-0.05}
+      SIM_CREATE_TRIPS: ${SIM_CREATE_TRIPS:-true}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
