@@ -23,6 +23,11 @@ const schema = z.object({
   APP_TIMEZONE: z.string().default('Asia/Ho_Chi_Minh'),
   TRUST_PROXY: bool.default(true),
   ENABLE_JOBS: bool.default(true),
+  // Enables the ADMIN read-only SQL console; used as the password of its low-privilege DB role
+  SQL_CONSOLE_PASSWORD: z
+    .string()
+    .regex(/^[A-Za-z0-9_]{16,}$/, 'SQL_CONSOLE_PASSWORD must be 16+ letters, digits or _')
+    .optional(),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -80,5 +80,19 @@ services:
       backend:
         condition: service_healthy
 
+  # Optional SQL web console: `docker compose --profile tools up -d adminer` → http://localhost:8081
+  # ponytail: bound to 127.0.0.1 only; never expose publicly (full DB access)
+  adminer:
+    image: adminer:4
+    profiles: ["tools"]
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ADMINER_HOST_PORT:-8081}:8080"
+
 volumes:
   pgdata:

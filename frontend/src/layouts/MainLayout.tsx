@@ -2,6 +2,7 @@ import {
   AimOutlined,
   BarChartOutlined,
   CarOutlined,
+  ConsoleSqlOutlined,
   DashboardOutlined,
   HistoryOutlined,
   IdcardOutlined,
@@ -40,6 +41,7 @@ export const NAV: NavItem[] = [
   { key: '/devices', label: 'Quản lý thiết bị GPS', icon: <WifiOutlined />, roles: ['ADMIN'] },
   { key: '/reports', label: 'Báo cáo thống kê', icon: <BarChartOutlined />, roles: ['ADMIN'] },
   { key: '/users', label: 'Quản lý người dùng', icon: <TeamOutlined />, roles: ['ADMIN'] },
+  { key: '/sql', label: 'Truy vấn SQL', icon: <ConsoleSqlOutlined />, roles: ['ADMIN'] },
   { key: '/settings', label: 'Cài đặt hệ thống', icon: <SettingOutlined />, roles: ALL },
 ];
 

@@ -18,6 +18,7 @@ import { gpsRoutes } from './modules/gps/gps.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { reportsRoutes } from './modules/reports/reports.routes';
 import { settingsRoutes } from './modules/settings/settings.routes';
+import { sqlConsoleRoutes } from './modules/sql-console/sql-console.routes';
 import { trackingRoutes } from './modules/tracking/tracking.routes';
 import { tripsRoutes } from './modules/trips/trips.routes';
 import { usersRoutes } from './modules/users/users.routes';
@@ -86,6 +87,7 @@ export function createApp() {
     reportsRoutes,
     settingsRoutes,
     auditLogsRoutes,
+    sqlConsoleRoutes,
   ]) {
     app.use(r.basePath, r.router);
   }

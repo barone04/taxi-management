@@ -17,6 +17,7 @@ const DevicesPage = lazy(() => import('../pages/DevicesPage'));
 const ReportsPage = lazy(() => import('../pages/ReportsPage'));
 const UsersPage = lazy(() => import('../pages/UsersPage'));
 const SettingsPage = lazy(() => import('../pages/SettingsPage'));
+const SqlConsolePage = lazy(() => import('../pages/SqlConsolePage'));
 
 const page = (el: ReactNode, roles?: Role[]) => (
   <Suspense fallback={<div className="flex justify-center p-20"><Spin size="large" /></div>}>
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
       { path: 'devices', element: page(<DevicesPage />, ['ADMIN']) },
       { path: 'reports', element: page(<ReportsPage />, ['ADMIN']) },
       { path: 'users', element: page(<UsersPage />, ['ADMIN']) },
+      { path: 'sql', element: page(<SqlConsolePage />, ['ADMIN']) },
       { path: 'settings', element: page(<SettingsPage />) },
       { path: '*', element: <Result status="404" title="404" subTitle="Trang không tồn tại" /> },
     ],
